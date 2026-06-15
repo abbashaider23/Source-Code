@@ -18,8 +18,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
@@ -31,7 +31,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -226,7 +225,7 @@ fun SignUpScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) { Icon(Icons.Default.KeyboardArrowLeft, contentDescription = "Back") }
+                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Back") }
                 Text(text = "Create Account", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MedicalBlueDark)
             }
 
@@ -293,6 +292,7 @@ fun SignUpScreen(
 @Composable
 fun ForgotPasswordScreen(
     repository: DataRepository,
+    onResetLinkSent: (String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -305,8 +305,8 @@ fun ForgotPasswordScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.KeyboardArrowLeft, contentDescription = "Back") }
-            Text(text = "Reset Password", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Back") }
+            Text(text = "Reset Password", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MedicalBlueDark)
         }
         Spacer(modifier = Modifier.height(40.dp))
         Text(text = "Enter your email to receive a reset link.", color = Color.Gray, textAlign = TextAlign.Center)
@@ -320,11 +320,9 @@ fun ForgotPasswordScreen(
         Button(
             onClick = {
                 scope.launch {
-                    // Note: Ensure your repository has a resetPassword method or similar.
-                    // For now, I'll assume it exists or you'll add it.
-                    // If not, we'll need to update DataRepository.
-                    // val success = repository.resetPassword(email)
-                    message = "Reset link sent if account exists."
+                    val success = repository.resetPassword(email)
+                    if (success) onResetLinkSent(email)
+                    else message = "Failed to send reset link."
                 }
             },
             modifier = Modifier.fillMaxWidth().height(56.dp),
@@ -335,7 +333,45 @@ fun ForgotPasswordScreen(
         }
         if (message != null) {
             Spacer(modifier = Modifier.height(16.dp))
-            Text(text = message!!, color = MedicalBlue)
+            Text(text = message!!, color = Color.Red)
+        }
+    }
+}
+
+@Composable
+fun OtpVerifyScreen(
+    contact: String,
+    onVerifySuccess: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var otp by remember { mutableStateOf("") }
+
+    Column(
+        modifier = modifier.fillMaxSize().background(MedicalWhite).padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Back") }
+            Text(text = "Verify OTP", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MedicalBlueDark)
+        }
+        Spacer(modifier = Modifier.height(40.dp))
+        Text(text = "Code sent to $contact", color = Color.Gray, textAlign = TextAlign.Center)
+        Spacer(modifier = Modifier.height(24.dp))
+        OutlinedTextField(
+            value = otp, onValueChange = { otp = it },
+            label = { Text("Enter 6-digit code") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)
+        )
+        Spacer(modifier = Modifier.height(24.dp))
+        Button(
+            onClick = { onVerifySuccess() },
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = MedicalBlue),
+            shape = RoundedCornerShape(12.dp)
+        ) {
+            Text("Verify")
         }
     }
 }
